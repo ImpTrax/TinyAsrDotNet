@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <Description>Native tinyASR and TinyLid libraries for the unofficial ImpTrax.TinyAsr.Net binding.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <NativeLibrary Include="../artifacts/runtimes/*/native/tinyasr.dll;../artifacts/runtimes/*/native/libtinyasr.so;../artifacts/runtimes/*/native/libtinyasr.dylib" />
+    <None Include="@(NativeLibrary)" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="../native/upstream.sha" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <Target Name="CheckRuntime" BeforeTargets="Pack" Condition="'@(NativeLibrary)' == ''">
+    <Error Text="Build native libraries with native/build.ps1 before packing." />
+  </Target>
+</Project>

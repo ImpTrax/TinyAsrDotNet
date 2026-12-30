@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+TestResults/
+*.nupkg
+*.snupkg
+*.gz
+*.tzf
+*.onnx
+*.bin
+*.wav
+/models.json
+.vs/

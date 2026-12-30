@@ -1,0 +1,121 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    continue-on-error: ${{ matrix.optional == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2025, rid: win-x64 }
+          - { runner: ubuntu-24.04, rid: linux-x64 }
+          - { runner: macos-15, rid: osx-arm64 }
+          - { runner: windows-11-arm, rid: win-arm64, optional: true }
+          - { runner: ubuntu-24.04-arm, rid: linux-arm64, optional: true }
+          - { runner: macos-15-intel, rid: osx-x64, optional: true }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned Rust source without model blobs
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git submodule init upstream
+          $url = git config --get submodule.upstream.url
+          $pin = (Get-Content native/upstream.sha -Raw).Trim()
+          git clone --sparse --depth 1 --filter=blob:none $url upstream
+          if ((git -C upstream rev-parse HEAD) -ne $pin) {
+            git -C upstream fetch --depth 1 origin $pin
+            git -C upstream checkout --detach $pin
+          }
+          git -C upstream sparse-checkout set src include
+          git submodule absorbgitdirs upstream
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Build native library
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          ./native/build.ps1 -Rid ${{ matrix.rid }}
+      - name: Unit tests
+        run: dotnet test tests -c Release
+      - name: Download integration fixtures
+        run: ./tests/fixtures.ps1
+      - name: Integration tests
+        run: |
+          $env:TINYASR_MODELS = (Resolve-Path artifacts/fixtures).Path
+          dotnet test tests -c Release --no-restore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.rid }}
+          path: artifacts/runtimes/
+          if-no-files-found: error
+
+  packages:
+    needs: native
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: artifacts/runtimes
+          merge-multiple: true
+      - name: Pack and inspect
+        run: |
+          dotnet pack src -c Release -o artifacts/packages
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet pack runtime -c Release -o artifacts/packages
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($file in Get-ChildItem artifacts/packages/*.nupkg) {
+            Write-Host $file.Name
+            $zip = [IO.Compression.ZipFile]::OpenRead($file.FullName)
+            try {
+              $zip.Entries | ForEach-Object { Write-Host "$($_.FullName) ($($_.Length) bytes)" }
+              if (!$zip.GetEntry('LICENSE') -or !$zip.GetEntry('NOTICE')) { throw 'Missing attribution' }
+              if ($zip.Entries.FullName -match '\.(gz|tzf|onnx|bin)$') { throw 'Unexpected model files' }
+              if ($file.Name -like '*.Runtime.*') {
+                foreach ($native in 'win-x64/native/tinyasr.dll','linux-x64/native/libtinyasr.so','osx-arm64/native/libtinyasr.dylib') {
+                  if (!$zip.GetEntry("runtimes/$native")) { throw "Missing $native" }
+                }
+              }
+            } finally { $zip.Dispose() }
+          }
+      - name: Verify local package consumption
+        run: |
+          ./tests/fixtures.ps1
+          dotnet restore samples -p:UseLocalPackages=true --source artifacts/packages
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($language in 'en','ur') {
+            $pack = if ($language -eq 'en') { 'en-ru-uk' } else { 'hi-mr-ur' }
+            $text = dotnet run --project samples -p:UseLocalPackages=true --no-restore -- $pack $language "artifacts/fixtures/$language.wav"
+            if ($LASTEXITCODE -or !$text) { throw "Failed $language transcription" }
+            Write-Host $text
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
