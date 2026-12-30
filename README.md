@@ -4,11 +4,11 @@ An unofficial community .NET binding to [dkaraush’s tinyasr](https://github.co
 
 ## Install
 
-Use .NET 8 or .NET 10. Once the preview is published on NuGet.org, run these commands in your application project.
+Use .NET 8 or .NET 10. Run these commands in your application project to install both packages from NuGet.org.
 
 ```sh
-dotnet add package ImpTrax.TinyAsr.Net --version 0.1.0-preview.1
-dotnet add package ImpTrax.TinyAsr.Net.Runtime --version 0.1.0-preview.1
+dotnet add package ImpTrax.TinyAsr.Net --version 0.1.0
+dotnet add package ImpTrax.TinyAsr.Net.Runtime --version 0.1.0
 ```
 
 The core contains managed assemblies. The runtime contains the native engine. The CI matrix builds win-x64, linux-x64 and osx-arm64, with additional jobs for win-arm64, linux-arm64 and osx-x64. Local builds include the RIDs built into `artifacts/runtimes`. Check the runtime package for the available RIDs. Models are downloaded separately.
