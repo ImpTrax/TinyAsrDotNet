@@ -13,8 +13,8 @@ ImpTrax.TinyAsr.Net brings offline speech recognition to .NET. Transcribe WAV fi
 Use .NET 8 or .NET 10. Run these commands in your application project to install both packages from NuGet.org.
 
 ```sh
-dotnet add package ImpTrax.TinyAsr.Net --version 0.1.0
-dotnet add package ImpTrax.TinyAsr.Net.Runtime --version 0.1.0
+dotnet add package ImpTrax.TinyAsr.Net --version 0.1.1
+dotnet add package ImpTrax.TinyAsr.Net.Runtime --version 0.1.1
 ```
 
 The core package contains the managed API. The runtime package supplies the native engine. Install both at the same version. Download the model pack and voice activity detector separately as shown below. After download, recognition runs locally.
