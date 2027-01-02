@@ -4,7 +4,7 @@
 [![NuGet downloads](https://img.shields.io/nuget/dt/ImpTrax.TinyAsr.Net.svg)](https://www.nuget.org/packages/ImpTrax.TinyAsr.Net)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/ImpTrax/TinyAsrDotNet/blob/main/LICENSE)
 
-ImpTrax.TinyAsr.Net brings offline speech recognition to .NET. Transcribe WAV files, stream audio from a microphone, or use TinyLid to identify the spoken language. The examples cover Urdu and English. The catalog includes 38 language packs.
+ImpTrax.TinyAsr.Net brings offline speech recognition to .NET. Transcribe WAV files, stream audio from a microphone, or use TinyLid to identify the spoken language. The examples cover Urdu and English. The catalog includes 39 language packs.
 
 [ImpTrax Corporation](https://imptrax.com) maintains this independent community binding to [dkaraush’s tinyasr](https://github.com/dkaraush/tinyasr). It uses [Telegram Messenger’s models](https://huggingface.co/TelegramMessenger/TinyASR) and has no affiliation with Telegram.
 
@@ -13,7 +13,7 @@ ImpTrax.TinyAsr.Net brings offline speech recognition to .NET. Transcribe WAV fi
 Use .NET 8 or .NET 10. Run this command in your application project.
 
 ```sh
-dotnet add package ImpTrax.TinyAsr.Net --version 0.1.2
+dotnet add package ImpTrax.TinyAsr.Net --version 0.1.3
 ```
 
 NuGet automatically restores `ImpTrax.TinyAsr.Net.Runtime` for the native engine. Download the model pack and voice activity detector separately as shown below. After download, recognition runs locally.
@@ -47,7 +47,7 @@ await foreach (var segment in processor.ProcessAsync(wav))
     Console.WriteLine($"{segment.Start} {segment.Text}");
 ```
 
-For English, use `en-ru-uk` and `en`. Choose one code from `factory.Languages`. A segment is one decoded piece, with timed words in `segment.Words`. Times measure elapsed audio from the start. The native engine supplies no word confidence scores.
+For English, download `en` and choose `en-US`, `en-CA`, `en-GB` or `en-AU`. The new TZF8 pack includes punctuation and capitalization. The engine also reads existing packs such as `en-ru-uk`. Choose one code from `factory.Languages`. A segment is one decoded piece, with timed words in `segment.Words`. Times measure elapsed audio from the start. The native engine supplies no word confidence scores.
 
 Use 16 kHz PCM16 or float32 WAV, mono or stereo. Stereo is averaged. For raw audio, pass mono float samples in [-1, 1] as a float array, read-only memory or an async sequence of memory blocks. Resample other rates before calling the library. Processing checks cancellation between blocks of at most 8,000 samples.
 
@@ -75,7 +75,7 @@ For a microphone, feed each captured block to `PushAsync` and consume the events
 
 ```sh
 dotnet run --project samples -- hi-mr-ur ur ur.wav --stream
-dotnet run --project samples -- en-ru-uk en en.wav
+dotnet run --project samples -- en en-US en.wav
 ```
 
 ## Detection and caching
@@ -93,7 +93,7 @@ TinyLid uses the first 30 seconds and returns null when it finds no speech or re
 
 ## Model packs
 
-Sizes are compressed bytes. The [catalog](src/ModelCatalog.cs) records SHA-256 hashes from Hugging Face revision `0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239`. Language codes come from each TZF header.
+Sizes are compressed bytes. The [catalog](src/ModelCatalog.cs) records SHA-256 hashes from Hugging Face revision `cff162d1ec1a8cd3bd18ad1ac893c5718f9a4f98`. Language codes come from each TZF header.
 
 | File | Languages | Bytes |
 | --- | --- | ---: |
@@ -103,6 +103,7 @@ Sizes are compressed bytes. The [catalog](src/ModelCatalog.cs) records SHA-256 h
 | bg-sr-hr-bs-sl-mk.tzf.gz | bg, sr, sr_latn, hr, bs, sl, mk | 36792910 |
 | bn.tzf.gz | bn | 35834382 |
 | el.tzf.gz | el | 35845004 |
+| en.tzf.gz | en-US, en-CA, en-GB, en-AU | 35370459 |
 | en-es-it-pt.tzf.gz | en, es, it, pt | 32201841 |
 | en-fa.tzf.gz | en, fa | 30111631 |
 | en-km.tzf.gz | en, km | 30127841 |
@@ -170,9 +171,9 @@ dotnet restore samples -p:UseLocalPackages=true --source ./artifacts/packages
 dotnet build samples -p:UseLocalPackages=true --no-restore
 ```
 
-For integration tests, set `TINYASR_MODELS` to a directory with `en-ru-uk.tzf.gz`, `hi-mr-ur.tzf.gz`, `silero_vad.onnx.gz`, `tinylid.bin.gz`, `en.wav` and `ur.wav`. The [fixture script](tests/fixtures.ps1) fetches these for CI. The unit tests run without models.
+For integration tests, set `TINYASR_MODELS` to a directory with `en.tzf.gz`, `en-ru-uk.tzf.gz`, `hi-mr-ur.tzf.gz`, `silero_vad.onnx.gz`, `tinylid.bin.gz`, `en.wav` and `ur.wav`. The [fixture script](tests/fixtures.ps1) fetches these for CI. The unit tests run without models.
 
-The submodule pins `82df8aaa266baacd80f54f80459028dd24e55b31`. The build copies its Rust source to an intermediate directory, changes the crate type to `cdylib` and adds two version exports before compiling with `c-api`. The DLL exposes the upstream commit, ABI 1 and engine version 10 through `TinyAsrVersion`. The resolver checks ABI and engine versions. Native UTF-8 results are copied before the next call on the same object. Error buffers receive NUL-terminated UTF-8.
+The submodule pins `8fe38ebb62eb4a3e20956a19eebe41331d333bcf`. The build copies its Rust source to an intermediate directory, changes the crate type to `cdylib` and adds two version exports before compiling with `c-api`. The DLL exposes the upstream commit, ABI 1 and engine version 11 through `TinyAsrVersion`. The resolver checks ABI and engine versions. Native UTF-8 results are copied before the next call on the same object. Error buffers receive NUL-terminated UTF-8.
 
 To update, fetch and check out an exact commit in `upstream`. Verify its LICENSE, review both headers and the Rust FFI implementation, then update the Git submodule pointer, `native/upstream.sha`, this README, NOTICE, LICENSE and the version tests. Bump the ABI for incompatible changes and update the managed version checks. Rebuild and test each RID before packing. CI uploads artifacts only.
 
@@ -180,6 +181,6 @@ To update, fetch and check out an exact commit in `upstream`. Verify its LICENSE
 
 The .NET binding and the pinned tinyasr engine use the [Apache License 2.0](https://github.com/ImpTrax/TinyAsrDotNet/blob/main/LICENSE). Both NuGet packages include the license and [NOTICE](https://github.com/ImpTrax/TinyAsrDotNet/blob/main/NOTICE) with upstream attribution.
 
-The native build uses [dkaraush’s Rust engine](https://github.com/dkaraush/tinyasr/tree/82df8aaa266baacd80f54f80459028dd24e55b31). It changes the crate type to `cdylib` and adds two version exports in a temporary copy.
+The native build uses [dkaraush’s Rust engine](https://github.com/dkaraush/tinyasr/tree/8fe38ebb62eb4a3e20956a19eebe41331d333bcf). It changes the crate type to `cdylib` and adds two version exports in a temporary copy.
 
-The models are separate downloads from [Telegram Messenger’s TinyASR collection](https://huggingface.co/TelegramMessenger/TinyASR). See the [upstream license and attribution notes](https://github.com/dkaraush/tinyasr/blob/82df8aaa266baacd80f54f80459028dd24e55b31/README.md#license) for model training sources and Silero VAD.
+The models are separate downloads from [Telegram Messenger’s TinyASR collection](https://huggingface.co/TelegramMessenger/TinyASR). See the [upstream license and attribution notes](https://github.com/dkaraush/tinyasr/blob/8fe38ebb62eb4a3e20956a19eebe41331d333bcf/README.md#license) for model training sources and Silero VAD.

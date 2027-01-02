@@ -86,8 +86,8 @@ public sealed class UnitTests
     [Fact]
     public void CatalogHasUniquePacksAndRealLanguageCodes()
     {
-        Assert.Equal(38, ModelCatalog.Packs.Count);
-        Assert.Equal(38, ModelCatalog.Packs.Select(p => p.FileName).Distinct().Count());
+        Assert.Equal(39, ModelCatalog.Packs.Count);
+        Assert.Equal(39, ModelCatalog.Packs.Select(p => p.FileName).Distinct().Count());
         Assert.All(ModelCatalog.Packs, pack =>
         {
             Assert.Equal(32, Convert.FromHexString(pack.Sha256).Length);
@@ -95,6 +95,7 @@ public sealed class UnitTests
             Assert.NotEmpty(pack.Languages);
         });
         Assert.Contains("ur", ModelCatalog.Get("hi-mr-ur").Languages);
+        Assert.Equal(new[] { "en-US", "en-CA", "en-GB", "en-AU" }, ModelCatalog.Get("en").Languages);
         Assert.Contains("en", ModelCatalog.Get("en-ru-uk.tzf.gz").Languages);
         Assert.Contains("no-Bokmål", ModelCatalog.Get("nl-sv-no-da-is-af").Languages);
         Assert.Throws<ArgumentException>(() => ModelCatalog.Get("../invalid"));

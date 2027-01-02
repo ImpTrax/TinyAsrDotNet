@@ -17,7 +17,7 @@ internal static partial class Native
 {
     private const string Library = "tinyasr";
     private const uint ExpectedAbi = 1;
-    private const uint ExpectedVersion = 10;
+    private const uint ExpectedVersion = 11;
     internal const int ErrorSize = 2048;
 
     static Native()

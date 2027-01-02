@@ -5,7 +5,7 @@ public sealed record ModelPack(string FileName, long Size, string Sha256, IReadO
     public string Name => FileName.Split('.')[0];
 }
 
-// Hugging Face revision 0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239.
+// Hugging Face revision cff162d1ec1a8cd3bd18ad1ac893c5718f9a4f98.
 // Language codes come from the TZF metadata, including script and dialect variants.
 public static class ModelCatalog
 {
@@ -17,6 +17,7 @@ public static class ModelCatalog
         new("bg-sr-hr-bs-sl-mk.tzf.gz", 36792910, "5a0818f88129b4ca15a6e5684901329a056661d9b8b8025d69ac8bb242d9d189", ["bg", "sr", "sr_latn", "hr", "bs", "sl", "mk"]),
         new("bn.tzf.gz", 35834382, "acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791", ["bn"]),
         new("el.tzf.gz", 35845004, "d3f8672c1908d2bcc34c92ee33b32ea89deea0c0e94559b923d5b4a7f3cc2361", ["el"]),
+        new("en.tzf.gz", 35370459, "90099a89382206519d84202a902d818cac6779187932e2b1f4571c48ba314574", ["en-US", "en-CA", "en-GB", "en-AU"]),
         new("en-es-it-pt.tzf.gz", 32201841, "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20", ["en", "es", "it", "pt"]),
         new("en-fa.tzf.gz", 30111631, "026ec5da9f9eede7619f2c18e1fe2766a389dd6368f998572d2edc7cb9e36411", ["en", "fa"]),
         new("en-km.tzf.gz", 30127841, "3c967ecf85208ef859f8610084df306b844f01a82f072aeda1413f960774d590", ["en", "km"]),

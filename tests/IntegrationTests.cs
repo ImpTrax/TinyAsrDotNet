@@ -21,14 +21,29 @@ public sealed class IntegrationTests
     public Task English() => Transcribe("en-ru-uk", "en");
 
     [Models]
+    public async Task EnglishVariantsUseTheNewModel()
+    {
+        using var factory = Factory("en");
+        Assert.Equal(ModelCatalog.Get("en").Languages, factory.Languages);
+        Assert.Equal("en-US", TinyAsrBuilder.ValidateLanguage("en", factory.Languages));
+        foreach (var language in factory.Languages)
+            await Transcribe(factory, language, "en");
+    }
+
+    [Models]
     public Task Urdu() => Transcribe("hi-mr-ur", "ur");
 
     private static async Task Transcribe(string pack, string language)
     {
         using var factory = Factory(pack);
+        await Transcribe(factory, language, language);
+    }
+
+    private static async Task Transcribe(TinyAsrFactory factory, string language, string fixture)
+    {
         Assert.Contains(language, factory.Languages);
         using var processor = factory.CreateBuilder().WithLanguage(language).WithBeamSize(4).WithThreads(2).Build();
-        using var wav = File.OpenRead(PathFor(language + ".wav"));
+        using var wav = File.OpenRead(PathFor(fixture + ".wav"));
         var words = new List<Word>();
         await foreach (var segment in processor.ProcessAsync(wav))
         {
@@ -160,8 +175,8 @@ public sealed class IntegrationTests
     public void NativeVersionAndErrorMessage()
     {
         Assert.Equal(1u, TinyAsrVersion.Abi);
-        Assert.Equal(10u, TinyAsrVersion.Engine);
-        Assert.Equal("82df8aaa266baacd80f54f80459028dd24e55b31", TinyAsrVersion.UpstreamCommit);
+        Assert.Equal(11u, TinyAsrVersion.Engine);
+        Assert.Equal("8fe38ebb62eb4a3e20956a19eebe41331d333bcf", TinyAsrVersion.UpstreamCommit);
         var error = Assert.Throws<TinyAsrException>(() => TinyAsrFactory.FromBytes("bad"u8, "bad"u8));
         Assert.Contains("model file", error.Message);
     }
