@@ -1,8 +1,9 @@
 param([string]$Directory = "$PSScriptRoot/../artifacts/fixtures")
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Directory | Out-Null
-$base = 'https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models'
+$base = 'https://huggingface.co/TelegramMessenger/TinyASR/resolve/cff162d1ec1a8cd3bd18ad1ac893c5718f9a4f98/models'
 $models = @{
+    'en.tzf.gz' = '90099a89382206519d84202a902d818cac6779187932e2b1f4571c48ba314574'
     'en-ru-uk.tzf.gz' = '5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53'
     'hi-mr-ur.tzf.gz' = 'e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed'
     'silero_vad.onnx.gz' = '4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13'

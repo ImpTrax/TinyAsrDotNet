@@ -8,7 +8,7 @@ public readonly record struct DownloadProgress(long BytesReceived, long TotalByt
 public static class ModelDownloader
 {
     private static readonly HttpClient Client = new();
-    private const string BaseUrl = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/";
+    private const string BaseUrl = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/cff162d1ec1a8cd3bd18ad1ac893c5718f9a4f98/models/";
 
     public static async Task<string> DownloadAsync(string name, string? directory = null,
         IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default)
