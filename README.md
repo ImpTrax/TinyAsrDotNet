@@ -10,14 +10,13 @@ ImpTrax.TinyAsr.Net brings offline speech recognition to .NET. Transcribe WAV fi
 
 ## Install
 
-Use .NET 8 or .NET 10. Run these commands in your application project to install both packages from NuGet.org.
+Use .NET 8 or .NET 10. Run this command in your application project.
 
 ```sh
-dotnet add package ImpTrax.TinyAsr.Net --version 0.1.1
-dotnet add package ImpTrax.TinyAsr.Net.Runtime --version 0.1.1
+dotnet add package ImpTrax.TinyAsr.Net --version 0.1.2
 ```
 
-The core package contains the managed API. The runtime package supplies the native engine. Install both at the same version. Download the model pack and voice activity detector separately as shown below. After download, recognition runs locally.
+NuGet automatically restores `ImpTrax.TinyAsr.Net.Runtime` for the native engine. Download the model pack and voice activity detector separately as shown below. After download, recognition runs locally.
 
 ## Platforms
 
@@ -145,7 +144,7 @@ The default beam is four. A beam of one uses greedy decoding. Live partials are 
 
 ## Troubleshooting
 
-- **Native library missing** — Install `ImpTrax.TinyAsr.Net.Runtime` in the application project at the same version as the core package. Check the process architecture against the platform table and rebuild.
+- **Native library missing** — Check that NuGet restored `ImpTrax.TinyAsr.Net.Runtime` and that the process architecture matches the platform table. For version 0.1.1 or earlier, install the matching runtime package explicitly.
 - **Download or hash check failed** — Retry the download. The downloader verifies the file size and SHA-256 before moving it into the cache.
 - **Empty transcript** — Check that the WAV contains speech at 16 kHz and that the selected language belongs to the loaded pack.
 - **Wrong language** — Use TinyLid to choose among the available languages, then pass the resulting code to the recognizer.
@@ -164,7 +163,7 @@ dotnet pack src -c Release -o artifacts/packages
 dotnet pack runtime -c Release -o artifacts/packages
 ```
 
-To test the locally built packages before publication, add both packages to your application with the commands above and append `--source <absolute-path-to-artifacts/packages>` to each command. For the included console sample, run the following from the repository root.
+To test the locally built packages before publication, append `--source <absolute-path-to-artifacts/packages>` to the install command above. For the included console sample, run the following from the repository root.
 
 ```sh
 dotnet restore samples -p:UseLocalPackages=true --source ./artifacts/packages
@@ -173,7 +172,7 @@ dotnet build samples -p:UseLocalPackages=true --no-restore
 
 For integration tests, set `TINYASR_MODELS` to a directory with `en-ru-uk.tzf.gz`, `hi-mr-ur.tzf.gz`, `silero_vad.onnx.gz`, `tinylid.bin.gz`, `en.wav` and `ur.wav`. The [fixture script](tests/fixtures.ps1) fetches these for CI. The unit tests run without models.
 
-The submodule pins `c2e03f26442ab2e4b9e14c3919a85eede2f86d84`. The build copies its Rust source to an intermediate directory, changes the crate type to `cdylib` and adds two version exports before compiling with `c-api`. The DLL exposes the upstream commit, ABI 1 and engine version 10 through `TinyAsrVersion`. The resolver checks ABI and engine versions. Native UTF-8 results are copied before the next call on the same object. Error buffers receive NUL-terminated UTF-8.
+The submodule pins `82df8aaa266baacd80f54f80459028dd24e55b31`. The build copies its Rust source to an intermediate directory, changes the crate type to `cdylib` and adds two version exports before compiling with `c-api`. The DLL exposes the upstream commit, ABI 1 and engine version 10 through `TinyAsrVersion`. The resolver checks ABI and engine versions. Native UTF-8 results are copied before the next call on the same object. Error buffers receive NUL-terminated UTF-8.
 
 To update, fetch and check out an exact commit in `upstream`. Verify its LICENSE, review both headers and the Rust FFI implementation, then update the Git submodule pointer, `native/upstream.sha`, this README, NOTICE, LICENSE and the version tests. Bump the ABI for incompatible changes and update the managed version checks. Rebuild and test each RID before packing. CI uploads artifacts only.
 
@@ -181,6 +180,6 @@ To update, fetch and check out an exact commit in `upstream`. Verify its LICENSE
 
 The .NET binding and the pinned tinyasr engine use the [Apache License 2.0](https://github.com/ImpTrax/TinyAsrDotNet/blob/main/LICENSE). Both NuGet packages include the license and [NOTICE](https://github.com/ImpTrax/TinyAsrDotNet/blob/main/NOTICE) with upstream attribution.
 
-The native build uses [dkaraush’s Rust engine](https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84). It changes the crate type to `cdylib` and adds two version exports in a temporary copy.
+The native build uses [dkaraush’s Rust engine](https://github.com/dkaraush/tinyasr/tree/82df8aaa266baacd80f54f80459028dd24e55b31). It changes the crate type to `cdylib` and adds two version exports in a temporary copy.
 
-The models are separate downloads from [Telegram Messenger’s TinyASR collection](https://huggingface.co/TelegramMessenger/TinyASR). See the [upstream license and attribution notes](https://github.com/dkaraush/tinyasr/blob/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/README.md#license) for model training sources and Silero VAD.
+The models are separate downloads from [Telegram Messenger’s TinyASR collection](https://huggingface.co/TelegramMessenger/TinyASR). See the [upstream license and attribution notes](https://github.com/dkaraush/tinyasr/blob/82df8aaa266baacd80f54f80459028dd24e55b31/README.md#license) for model training sources and Silero VAD.

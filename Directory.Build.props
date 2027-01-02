@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Authors>Mubasher Abadullah</Authors>
     <Company>ImpTrax Corporation</Company>
     <Product>ImpTrax.TinyAsr.Net</Product>

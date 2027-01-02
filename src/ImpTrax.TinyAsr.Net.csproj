@@ -4,9 +4,10 @@
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Description>Unofficial .NET binding to the Rust tinyASR engine for file and streaming speech recognition and TinyLid language detection. Install ImpTrax.TinyAsr.Net.Runtime alongside this package.</Description>
+    <Description>Unofficial .NET binding to the Rust tinyASR engine for file and streaming speech recognition and TinyLid language detection.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../runtime/ImpTrax.TinyAsr.Net.Runtime.csproj" IncludeAssets="runtime;native" />
     <InternalsVisibleTo Include="Tests" />
   </ItemGroup>
 </Project>

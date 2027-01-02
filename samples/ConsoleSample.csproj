@@ -5,7 +5,6 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(UseLocalPackages)' == 'true'">
     <PackageReference Include="ImpTrax.TinyAsr.Net" Version="$(Version)" />
-    <PackageReference Include="ImpTrax.TinyAsr.Net.Runtime" Version="$(Version)" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalPackages)' != 'true'">
     <ProjectReference Include="../src/ImpTrax.TinyAsr.Net.csproj" />

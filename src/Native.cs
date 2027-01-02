@@ -44,7 +44,7 @@ internal static partial class Native
         var packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", file);
         if (!NativeLibrary.TryLoad(file, assembly, searchPath, out var library) &&
             !NativeLibrary.TryLoad(packaged, out library))
-            throw new DllNotFoundException($"Cannot load {file} for {rid}. Install the matching ImpTrax.TinyAsr.Net.Runtime package and check that it supports this RID.");
+            throw new DllNotFoundException($"Cannot load {file} for {rid}. Check that NuGet restored ImpTrax.TinyAsr.Net.Runtime and that it supports this RID.");
 
         try
         {
