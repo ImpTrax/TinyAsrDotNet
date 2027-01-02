@@ -176,7 +176,7 @@ public sealed class IntegrationTests
     {
         Assert.Equal(1u, TinyAsrVersion.Abi);
         Assert.Equal(11u, TinyAsrVersion.Engine);
-        Assert.Equal("8fe38ebb62eb4a3e20956a19eebe41331d333bcf", TinyAsrVersion.UpstreamCommit);
+        Assert.Equal("1aeee83863b9fd795a8b994965d379735dfdab67", TinyAsrVersion.UpstreamCommit);
         var error = Assert.Throws<TinyAsrException>(() => TinyAsrFactory.FromBytes("bad"u8, "bad"u8));
         Assert.Contains("model file", error.Message);
     }
